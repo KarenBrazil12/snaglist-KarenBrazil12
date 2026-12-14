@@ -8,7 +8,24 @@ This document records what was asked, what was decided, why, and what followed.
 
 | # | Date | Title | Kind | Decision summary |
 |---|---|---|---|---|
-
+| [1](#entry-document-the-pencils-down-contribution-lifecycle) | 2026-12-14 | Document the Pencils Down contribution lifecycle | governance | Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the relevant agent skill for each phase, stop for review at each handoff, and use pull request feedback to steer regeneration of artefacts. |
 
 ---
 
+<a id="entry-document-the-pencils-down-contribution-lifecycle"></a>
+
+## Entry 1 — 2026-12-14 — Document the Pencils Down contribution lifecycle
+
+*Kind: governance. Status: accepted.*
+
+## Context
+
+The repository instructions describe the lifecycle and phase gates. Contributors need a short entry point that explains how to propose changes and review generated artefacts.
+
+## Decision
+
+Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the relevant agent skill for each phase, stop for review at each handoff, and use pull request feedback to steer regeneration of artefacts.
+
+## Consequences
+
+Contributors can find the phase order and the review process before they start work. Review feedback records what should change and gives the agent instructions for regenerating the artefact.
