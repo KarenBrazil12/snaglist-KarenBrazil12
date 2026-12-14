@@ -1,0 +1,26 @@
+{
+  // Pencils Down course workspace. Opening a Codespace on this repository installs the course
+  // tools, the AI agents and the Claude Code plugins, so students start module 2 ready to work.
+  "name": "SnagList (Pencils Down course)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 4, "memory": "8gb" },
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/node:1": { "version": "22" },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/dotnet:2": { "version": "10.0" }
+  },
+  "postCreateCommand": "bash -c 'curl -fsSL https://jamiemitchellconsultants.github.io/pencils-down-training/scripts/setup-workspace.sh | bash -s all; claude plugin marketplace add jamiemitchellconsultants/claude-plugins; claude plugin install james-init-repo@james-plugins; claude plugin marketplace add anthropics/claude-plugins-official; claude plugin install superpowers@claude-plugins-official' || true",
+  "forwardPorts": [5080, 5173, 5174, 8025],
+  "portsAttributes": {
+    "5080": { "label": "API" },
+    "5173": { "label": "Mobile SPA" },
+    "5174": { "label": "Desktop SPA" },
+    "8025": { "label": "Mail catcher" }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": ["anthropic.claude-code", "github.copilot-chat", "openai.chatgpt", "ms-azuretools.vscode-docker"]
+    }
+  }
+}

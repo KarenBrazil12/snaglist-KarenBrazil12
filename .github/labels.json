@@ -1,0 +1,12 @@
+[
+  { "name": "narrative-required", "color": "5319e7", "description": "Decision-bearing PR: captured by Project Narrative on merge" },
+  { "name": "feature", "color": "0e8a16", "description": "Parent issue of a feature in the persona workflow" },
+  { "name": "side-issue", "color": "fbca04", "description": "Noticed during a feature and parked instead of worked on" },
+  { "name": "pushback", "color": "d93f0b", "description": "An earlier feature phase reopened by a later role" },
+  { "name": "gate-override", "color": "b60205", "description": "Bypasses the feature-gate check; give the reason in the Narrative sections" },
+  { "name": "phase:po", "color": "1d76db", "description": "Feature phase owned by the po" },
+  { "name": "phase:analyst", "color": "1d76db", "description": "Feature phase owned by the analyst" },
+  { "name": "phase:architect", "color": "1d76db", "description": "Feature phase owned by the architect" },
+  { "name": "phase:dev", "color": "1d76db", "description": "Feature phase owned by the dev" },
+  { "name": "phase:user", "color": "1d76db", "description": "Feature phase owned by the user" }
+]

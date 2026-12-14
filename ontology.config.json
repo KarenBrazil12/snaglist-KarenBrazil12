@@ -1,0 +1,12 @@
+{
+  "ontologyPath": "docs/ontology.md",
+  "namespaceUri": "https://ontology.example/snaglist#",
+  "sections": {
+    "required": ["Entities"],
+    "optional": []
+  },
+  "allowlist": [],
+  "bannedAliases": [],
+  "ignorePaths": [],
+  "semanticReview": { "enabled": false }
+}

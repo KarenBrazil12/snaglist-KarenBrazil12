@@ -1,0 +1,31 @@
+@prefix : <https://ontology.example/snaglist#> .
+@prefix kit: <https://ontology-kit.dev/schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+: kit:projectName "SnagList" .
+
+:Snag a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "Snag" ;
+    rdfs:comment "A building issue that staff can report. The brief leaves the categories of issues open." .
+
+:Report a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "Report" ;
+    rdfs:comment "A staff member's account of a snag, with a photo, location and urgency. The brief leaves the urgency scale open." .
+
+:Location a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "Location" ;
+    rdfs:comment "Where a snag was observed. The brief leaves the format for recording it open." .
+
+:MaintenanceEngineer a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "MaintenanceEngineer" ;
+    rdfs:comment "A person who triages and resolves reports. The brief leaves assignment details open." .
+
+:StaffMember a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "StaffMember" ;
+    rdfs:comment "A person working at the site who can report a snag from a phone. The brief leaves account details open." .
