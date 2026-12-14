@@ -9,6 +9,7 @@ This document records what was asked, what was decided, why, and what followed.
 | # | Date | Title | Kind | Decision summary |
 |---|---|---|---|---|
 | [1](#entry-document-the-pencils-down-contribution-lifecycle) | 2026-12-14 | Document the Pencils Down contribution lifecycle | governance | Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the relevant agent skill for each phase, stop for review at each handoff, and use pull request feedback to steer regeneration of artefacts. |
+| [2](#entry-define-the-snaglist-product-vision) | 2026-12-14 | Define the SnagList product vision | product | Set the first SnagList release around quick reporting from a phone, one maintenance queue across all sites, and visible progress for the staff member who submitted the report. Staff can report a snag even if they are unsure of its urgency. |
 
 ---
 
@@ -29,3 +30,23 @@ Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the rel
 ## Consequences
 
 Contributors can find the phase order and the review process before they start work. Review feedback records what should change and gives the agent instructions for regenerating the artefact.
+
+---
+
+<a id="entry-define-the-snaglist-product-vision"></a>
+
+## Entry 2 — 2026-12-14 — Define the SnagList product vision
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Staff report building issues through managers or the help desk, and some are unsure where to report them. Maintenance engineers need one queue that covers all sites, and staff need to know what happens after they report a snag.
+
+## Decision
+
+Set the first SnagList release around quick reporting from a phone, one maintenance queue across all sites, and visible progress for the staff member who submitted the report. Staff can report a snag even if they are unsure of its urgency.
+
+## Consequences
+
+A staff member can go from starting a report to seeing confirmation in under one minute. A successful submission carries an issue number and reaches the maintenance queue as submitted within 30 seconds. The scope excludes engineer assignment, offline use, facilities system integrations, analytics dashboards and languages other than English.
