@@ -1,0 +1,238 @@
+---
+feature: 3
+slug: snaglist
+phase: analyst
+sources: [01-vision.md]
+---
+
+# SnagList behaviours
+
+## Behaviours
+
+### Staff can report a snag quickly, even when they are unsure of its urgency
+
+#### B1 — Sign in with a permitted role (P1)
+
+- **Given** a person has a `StaffMember` or `MaintenanceEngineer` role with the identity provider for the environment.
+- **When** they sign in and return to SnagList.
+- **Then** they can use the functions for their role. The identity provider manages their account.
+
+#### B2 — Report a snag from a listed room with a description (P1)
+
+- **Given** a signed-in `StaffMember` knows the `Site` and the room where they saw a `Snag`.
+- **When** they start a `Report` on their phone, select the `Site` and one of its listed rooms, enter a short non-blank description, choose `Normal` urgency, and submit without a photo.
+- **Then** SnagList accepts the `Report` with the selected `Location`, the description and `Normal` urgency.
+
+#### B3 — Describe an unlisted location and report with a photo (P1)
+
+- **Given** a signed-in `StaffMember` can identify the `Site`, but the room or area is absent from its list.
+- **When** they select the `Site`, type a non-blank description of the area, attach a `ReportPhoto`, explicitly choose `Unsure` urgency, and submit with the snag description blank.
+- **Then** SnagList accepts the `Report` with the described `Location`, the photo and `Unsure` urgency. The photo may show how to recognise the `Location`.
+
+#### B4 — Help staff choose urgency (P1)
+
+- **Given** a `StaffMember` has opened a new `Report` and has yet to make an `Urgency` choice.
+- **When** they view the `Urgency` choices.
+- **Then** the four choices are unselected and each has a short explanation and example. The staff member must select one, including `Unsure` if appropriate, before submitting.
+
+| Urgency | Explanation | Example |
+| --- | --- | --- |
+| `Low` | Minor issue with little immediate impact. | A scuff on a corridor wall. |
+| `Normal` | Issue that needs attention, with the area still usable. | One failed light in an otherwise lit room. |
+| `High` | Issue that seriously affects use of the area. | A leak that makes a room unusable. |
+| `Unsure` | The staff member cannot judge the urgency. | A damp patch whose source and extent are unclear. |
+
+#### B5 — Keep reports within the photo limit (P1)
+
+- **Given** a draft `Report` already has three successfully attached `ReportPhoto` items.
+- **When** the `StaffMember` tries to attach a fourth photo.
+- **Then** SnagList explains the three-photo limit, leaves the existing attachments and other entries intact, and lets the staff member remove or replace a photo before submitting.
+
+#### B25 — Recover from a failed photo attachment (P1)
+
+- **Given** a `StaffMember` has entered details for a `Report` and attempts to attach a photo.
+- **When** that photo fails to attach.
+- **Then** SnagList identifies the failed photo and preserves all entered details and successfully attached `ReportPhoto` items. The staff member can retry the attachment or continue without it. They can submit when the remaining report meets B6. If the failed photo was their only evidence, they must successfully attach a photo or enter a non-blank snag description before submitting.
+
+#### B6 — Help staff complete missing information (P1)
+
+- **Given** a `StaffMember` has entered some details of a `Report`.
+- **When** they try to submit with at least one required part missing. A report needs a `Site`, a listed room or non-blank area description, an explicit `Urgency` choice, and a non-blank snag description or at least one successfully attached `ReportPhoto`.
+- **Then** SnagList identifies what needs to be supplied, preserves what the staff member already entered, and leaves the `Report` unsubmitted.
+
+### Staff know their report was received
+
+#### B7 — Confirm a successful report (P1)
+
+- **Given** a `StaffMember` has entered a valid `Report`.
+- **When** SnagList accepts the submission.
+- **Then** it records one `Report` in `Submitted`, shows confirmation with its `ReportNumber`, and makes that same number available when the staff member later opens the `Report`.
+
+#### B8 — Recover from a failed submission (P1)
+
+- **Given** a `StaffMember` is sending a valid `Report`.
+- **When** the attempt fails before SnagList accepts it.
+- **Then** the staff member sees a failure message and can retry with the details, photos and `Urgency` choice they entered. They receive a `ReportNumber` only after a successful submission.
+
+#### B9 — Recover when the confirmation was interrupted (P1)
+
+- **Given** SnagList accepted a submission, but the `StaffMember` lost the connection before seeing confirmation.
+- **When** they retry that same submission from the still-open form without changing its details.
+- **Then** SnagList confirms the existing `Report` with its original `ReportNumber`, and the maintenance queue has one entry for that submission.
+
+### Maintenance engineers can see new reports promptly
+
+#### B10 — Show new reports in the all-sites queue (P1)
+
+- **Given** a `MaintenanceEngineer` has the unfiltered maintenance queue open and a `StaffMember` at any `Site` has entered a valid `Report`.
+- **When** the staff member successfully submits it.
+- **Then** the new entry appears in the queue with the submitted `Location` and `Urgency`, its `ReportNumber` and `Submitted` status. Reports at other sites remain visible in the same queue. Q2 sets the time limit.
+
+#### B11 — Find reports by site, status and urgency (P1)
+
+- **Given** a `MaintenanceEngineer` sees reports from multiple sites with different values for `ReportStatus` and `Urgency`.
+- **When** they apply one or more filters for `Site`, `ReportStatus` or `Urgency`, including `Unsure`.
+- **Then** the queue shows entries matching all selected filters. Clearing the filters restores the all-sites queue.
+
+#### B12 — Open the submitted details (P1)
+
+- **Given** a `MaintenanceEngineer` sees a `Report` in the queue.
+- **When** they open it.
+- **Then** they can read its saved `ReportNumber`, `Location`, `Urgency`, `ReportStatus`, any description and all attached `ReportPhoto` items, including while another engineer is editing. If it was rejected as a duplicate, they can also see the reference to the earlier report.
+
+#### B13 — Assess an unsure report during triage (P1)
+
+- **Given** a `MaintenanceEngineer` holds the active `ReportEditLock` for a `Submitted` report with `Unsure` urgency.
+- **When** they set its `Urgency` to `Low`, `Normal` or `High` and mark it `Triaged`.
+- **Then** the new `Urgency` and `ReportStatus` appear on the report and in the queue.
+
+#### B14 — Apply a permitted status change (P1)
+
+- **Given** a `MaintenanceEngineer` holds the active `ReportEditLock` for a report in one of the open statuses in the table below.
+- **When** they choose a permitted next status. A move to `Triaged` requires an assessed `Urgency`. A move to `Resolved` or `Rejected` requires a non-blank explanation, with the duplicate rejection handled as in B26.
+- **Then** the report and queue show the new `ReportStatus`. For `Resolved`, the report records the engineer's explanation of what was done to address the snag. For `Rejected`, it records the engineer's reason for rejection.
+
+| Current status | Permitted next statuses |
+| --- | --- |
+| `Submitted` | `Triaged`, `Rejected` |
+| `Triaged` | `InProgress`, `Resolved`, `Rejected` |
+| `InProgress` | `Resolved`, `Rejected` |
+| `Resolved` | None |
+| `Rejected` | None |
+
+#### B15 — Preserve the report when a status change fails (P1)
+
+- **Given** a `MaintenanceEngineer` holds the active `ReportEditLock` and is preparing a status change, with other values entered where applicable.
+- **When** they submit a transition outside the table, attempt to mark the report `Triaged` while its `Urgency` is still `Unsure`, try to close it without a non-blank explanation, or try to reject it as a duplicate without referencing a valid earlier report.
+- **Then** SnagList leaves the entire saved `Report` unchanged and creates no `StatusNotification`. It identifies the blocker and preserves the unsaved input. The refusal itself leaves the lock active under the usual inactivity limit, so the engineer can correct and retry or select a permitted transition.
+
+#### B20 — Reserve a report for one active editor (P1)
+
+- **Given** two `MaintenanceEngineer` users can view the same open `Report` and it has no active `ReportEditLock`.
+- **When** both engineers try to open it for editing.
+- **Then** one editing session receives the `ReportEditLock` and can make changes. The other engineer can read the last saved version and sees that another engineer is editing it.
+
+#### B21 — Release a report after saving or cancelling (P1)
+
+- **Given** a `MaintenanceEngineer` holds the active `ReportEditLock`.
+- **When** they save successfully or explicitly cancel editing.
+- **Then** SnagList releases the lock. If the `Report` is still open, another engineer can edit it. Cancelling leaves the saved `Report` unchanged.
+
+#### B22 — Release an abandoned edit (P1)
+
+- **Given** a `MaintenanceEngineer` holds the `ReportEditLock` on an open `Report`. Starting the edit, changing an edit field or choosing **Continue editing** before expiry starts a fresh five-minute period.
+- **When** five minutes elapse after the most recent of those actions.
+- **Then** the lock expires and another engineer can open the last saved version for editing. SnagList tells the first engineer that their lock expired in the open editor, or when the editor reconnects.
+
+#### B23 — Prevent a stale edit from overwriting saved changes (P1)
+
+- **Given** an engineer's `ReportEditLock` expired and another engineer saved a change to the `Report`.
+- **When** the first engineer tries to save from the expired edit session.
+- **Then** SnagList refuses the save, explains that the lock expired, keeps the latest saved report intact, and creates no notification for the attempt. The first engineer can see the latest saved version and keep their unsaved input while the form remains open. They can reapply it only from a fresh edit with a valid lock if the `Report` is still open.
+
+#### B24 — Warn the engineer before the edit lock expires (P1)
+
+- **Given** a `MaintenanceEngineer` still holds the active `ReportEditLock`.
+- **When** one minute remains in the current inactivity period.
+- **Then** SnagList warns that the lock will expire and offers **Continue editing**. If the engineer chooses it or changes a field before expiry, the warning clears, the current editor retains the lock for another five minutes of inactivity, and their draft input remains available.
+
+#### B26 — Reject a separately submitted duplicate (P1)
+
+- **Given** a `MaintenanceEngineer` identifies two independently submitted reports as describing the same snag and holds the active `ReportEditLock` for the later, open report.
+- **When** they choose duplicate as the rejection reason and enter the `ReportNumber` of the earlier, existing report.
+- **Then** SnagList marks the later report `Rejected` and records a reference that maintenance staff can see. Both reports keep their own numbers and submitted details, including photos. The earlier report's status and contents remain unchanged.
+
+### Staff can follow what happens to their reports
+
+#### B16 — View the current status of one's own report (P1)
+
+- **Given** a signed-in `StaffMember` has submitted reports that have since reached different statuses, including a closed report.
+- **When** they view their reports and open one.
+- **Then** they can identify it by `ReportNumber`, see its current `ReportStatus` and read any `ReportNote`. A closed report shows the final status and the engineer's explanation of what was done for `Resolved` or why it was rejected for `Rejected`.
+
+#### B17 — Enforce the report access boundary (P1)
+
+- **Given** a `StaffMember` has another staff member's `ReportNumber`.
+- **When** they view their own report list or attempt to open the other `Report` directly.
+- **Then** the list contains only their own reports and the direct attempt reveals none of the other report's content. A signed-in `MaintenanceEngineer` can open reports from any `Site`.
+
+#### B18 — Publish a note the reporter can see (P1)
+
+- **Given** a `MaintenanceEngineer` holds the active `ReportEditLock` for an open `Report`.
+- **When** they add a non-blank `ReportNote`.
+- **Then** the note is visible on that `Report` to the staff member who submitted it, and the `ReportStatus` stays the same.
+
+#### B19 — Notify the reporter in SnagList (P1)
+
+- **Given** a `MaintenanceEngineer` successfully changes a `ReportStatus` after submission, whether or not the reporting `StaffMember` is signed in at the time.
+- **When** the submitting staff member checks their in-app notifications.
+- **Then** they can see one `StatusNotification` for each status change, labelled with the affected `ReportNumber` and the resulting `ReportStatus`, and can open their report from it.
+
+#### B27 — Explain a duplicate closure to its reporter (P1)
+
+- **Given** a `MaintenanceEngineer` has rejected a `Report` as a duplicate of another staff member's report.
+- **When** the submitting staff member checks their in-app notifications and opens their own report.
+- **Then** they see one `StatusNotification` for their report and its final `Rejected` status. Its closure explanation says that maintenance identified a report already covering the same snag. The reference, other reporter's identity and details or evidence from the earlier report stay outside the staff view and notification.
+
+## Quality attributes
+
+| ID | Outcome served | Measure |
+| --- | --- | --- |
+| Q1 | Quick reporting | In a signed-in phone session, time from opening the report form to seeing the successful confirmation. Run once with a description and no photo and once with one photo taken on the test phone. Include an explicit `Urgency` choice in each run, using `Unsure` in one. Each run takes under 60 seconds. Record the device and connection used. |
+| Q2 | Prompt queue visibility | In the acceptance environment, submit from each of two sites and time from successful submission to visibility in an already open, unfiltered maintenance queue without a manual refresh. Each run takes at most 30 seconds. |
+| Q3 | Access boundaries for all outcomes | Test with two staff identities, a maintenance identity, an account with neither role, and a signed-out session. Only the submitting staff member and maintenance can read a report, including any attached photos, notes and closure explanation. Duplicate references are visible only to maintenance. Only maintenance can change existing reports. Only the submitting staff member can read their status notifications. |
+| Q4 | Accessible reporting and follow-up | Complete a report, check its status and perform a maintenance status update using only a keyboard. Form fields have identifiable accessible names. Errors, confirmations, status changes and edit-lock warnings are available to a screen reader. The engineer can pick **Continue editing** from the keyboard. |
+| Q5 | Reliable confirmation and follow-up | Interrupt the confirmation and retry it once. One report with one issue number remains. Submit a refused status change with another edit entered. All saved report data matches its prior state, the engineer sees the blocker, and the reporter gets zero notifications. Exercise both recovery paths, correcting the blocker or choosing a permitted transition, with applicable input preserved. Each successful transition creates one in-app notification. |
+| Q6 | Exclusive maintenance editing | Use two signed-in maintenance sessions to request editing the same open report. Exactly one can save. Verify release on a successful save or cancellation. Verify that changing a field resets the five-minute idle period and that a warning appears one minute before expiry. Choose **Continue editing** and verify the lock and input are retained for the renewed period. Then let the lock expire, verify the expiry message, save from the second session, and attempt a save from the expired session. The second session's saved version and notifications remain intact. |
+| Q7 | Quick reporting | Force one attachment to fail on a report that already has valid details and other attached photos. The failure is shown and all other input survives, so it can be submitted. When the failed photo was the only evidence, verify submission is blocked until a photo succeeds or a non-blank description is supplied. Verify missing location information still prevents submission even after a successful photo retry. |
+| Q8 | Duplicate closure and follow-up | Submit two reports with different staff identities and evidence. Reject the later report as a duplicate. Verify both numbers, submitted details and photos are retained, the earlier report is unchanged, and only the later report's reporter receives a notification. Check the reference appears only to maintenance, while the reporter sees the duplicate explanation and cannot read the earlier report. |
+
+## Uncertainties
+
+| Area | Decision or deferral |
+| --- | --- |
+| Scope and user boundaries — who can see a report | **Product Owner decision.** Staff see their own reports. Maintenance engineers can see reports across all sites. The direct-access acceptance check includes photos and notes. |
+| Domain entities and terms — allowed statuses | **Product Owner decision.** Reports start `Submitted`, then are triaged before progressing or being resolved. Any open report can be rejected. Resolving or rejecting requires a reason and ends the workflow. Reopening is outside the first slice. |
+| Domain entities and terms — unsure urgency | **Product Owner decision.** Offer `Low`, `Normal`, `High` and `Unsure`, with an explanation and example for each. All choices start unselected. Staff must deliberately choose one before submission, and an engineer must assess `Unsure` before completing triage. **Analyst call.** Leave later reclassification after triage for a future slice. |
+| Edge cases — missing room and photo evidence | **Product Owner decision.** Require a `Site`, allow a listed room or free-text area, and let staff use one of their three photos to show the location. **Analyst call.** A description or at least one photo is enough. Define site and room administration outside the first slice. |
+| Edge cases — failed photo attachment | **Product Owner decision.** Tell staff which photo failed and keep the other details and successful attachments. Staff can retry or proceed with what they have. Submission still requires location, an explicit urgency choice, and either a non-blank snag description or a successfully attached photo. |
+| Edge cases — failed or retried submissions | **Reviewed decision.** Keep the details, including the chosen urgency, available to retry while the form remains open. A repeat of the same submission after an interrupted confirmation returns the same report. Independently submitted reports each receive their own number. |
+| Edge cases — independently submitted duplicates | **Product Owner decision.** Maintenance can close the later report as a duplicate of an existing report. Preserve both reports and their evidence, notify the later reporter, and respect existing access restrictions. Automatic detection, merging reports and reopening closed reports are outside the first slice. **Analyst call.** Use `Rejected` with a duplicate reason and a maintenance-only reference to a different, earlier report. The earlier report may be open or closed. |
+| Edge cases — refused status changes | **Product Owner decision.** The saved report stays unchanged. Show the blocker and preserve the engineer's input so they can correct the request and retry or use a permitted transition with the information that still applies. |
+| Edge cases — concurrent maintenance edits | **Product Owner decision.** Lock a report while an engineer is editing it. Active editing retains the lock. Warn before releasing it after five minutes of inactivity and let the engineer continue. Inform the engineer if it expires and protect subsequent saved changes. **Analyst call.** Warn with one minute remaining. A field change or **Continue editing** resets the inactivity period. Authorised readers see the last saved report. A successful save or cancellation releases the lock. An expired editor can recover unsaved input while the form remains open and needs a fresh lock to reapply it. |
+| Quality attributes — timing | **Reviewed decision.** Measure queue visibility with the queue already open and without a manual refresh. **Analyst call.** The representative reporting cases in Q1 include explicit urgency selection. Evaluate circumstances such as very slow connections and larger photo sets separately. |
+| Quality attributes — accessibility and retention | **Analyst call.** Include the keyboard and screen-reader checks in Q4. Reports and notifications are available on return visits. An organisation-wide retention policy and automatic expiry are outside the first slice. |
+| Integrations and external systems — identity | **Vision constraint.** Use the identity provider designated for the environment. **Analyst call.** People establish access using existing identity-provider accounts. An unsuccessful sign-in leaves reports and maintenance actions inaccessible. Environment configuration belongs with the Architect. |
+| Integrations and completion — status notifications | **Product Owner decision.** Use in-app notifications in the first slice. Email and other channels are outside it. **Analyst call.** Retain one visible notification per successful status transition when staff are away. The initial submission has its own receipt. |
+| Completion — closure and notes | **Product Owner decision.** The submitting staff member can see the final status and an engineer's explanation of what was done for `Resolved` or why the report was rejected for `Rejected`. **Analyst call.** A published note alone leaves status unchanged. Editing or deleting published notes and adding notes after closure are outside the first slice. |
+
+## Terms
+
+- `Site` groups locations at a work site.
+- `ReportNumber` identifies a report in its receipt and later views.
+- `ReportPhoto` is a photo successfully attached to a report.
+- `ReportStatus` names the stages from `Submitted` to a terminal status. `InProgress` is shown to users as **In progress**.
+- `Urgency` expresses the urgency selected by staff or assessed by maintenance.
+- `ReportNote` is a maintenance note visible to the reporter.
+- `ReportEditLock` reserves an open report for one maintenance editing session while authorised readers can still see the saved report.
+- `StatusNotification` tells the reporter about a status change in SnagList.

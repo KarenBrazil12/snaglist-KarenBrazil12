@@ -23,7 +23,65 @@ error.
 | Name | Properties | Description |
 | --- | --- | --- |
 | `Snag` |  | A building issue that staff can report. The brief leaves the categories of issues open. |
-| `Report` |  | A staff member's account of a snag, with a photo, location and urgency. The brief leaves the urgency scale open. |
-| `Location` |  | Where a snag was observed. The brief leaves the format for recording it open. |
-| `MaintenanceEngineer` |  | A person who triages and resolves reports. The brief leaves assignment details open. |
-| `StaffMember` |  | A person working at the site who can report a snag from a phone. The brief leaves account details open. |
+| `Report` | `description`, `submittedAt`, `closureReason` | A StaffMember's account of one Snag. It carries a Location, Urgency and ReportStatus and receives a ReportNumber when submission succeeds. |
+| `Location` | `listedRoom`, `areaDescription` | Where a Snag was observed, recorded as a Site and either a listed room or a free-text description of the area. |
+| `MaintenanceEngineer` |  | A member of maintenance staff who reviews, triages, updates and closes Reports across all Sites. |
+| `StaffMember` |  | A person working at a Site who can submit a Report from a phone and follow their own Reports. |
+| `Site` |  | A work site where staff can report Snags. A Site may have a list of known rooms. |
+| `ReportNote` |  | A note a MaintenanceEngineer adds to a Report for its submitting StaffMember to read. |
+| `ReportEditLock` |  | Temporary exclusive permission for one MaintenanceEngineer editing session to change a Report. |
+| `StatusNotification` |  | An in-app message for the submitting StaffMember identifying a Report and its new ReportStatus. |
+
+---
+
+## Value Objects
+
+| Name | Properties | Description |
+| --- | --- | --- |
+| `ReportNumber` |  | The stable issue number shown when a Report is successfully submitted. |
+| `ReportPhoto` |  | A photo successfully attached to a Report that can show the Snag, its Location or other distinguishing details. Only successfully attached photos count as ReportPhotos. |
+
+---
+
+## Enums
+
+| Name | Values | Description |
+| --- | --- | --- |
+| `ReportStatus` | `Submitted`, `Triaged`, `InProgress`, `Resolved`, `Rejected` | The progress of a Report from submission through triage to resolution or rejection. |
+| `Urgency` | `Low`, `Normal`, `High`, `Unsure` | The priority indicated for a Report. Unsure records that the submitting StaffMember could not assess it. |
+
+---
+
+## Relationships
+
+| From | Relationship | To | Cardinality |
+| --- | --- | --- | --- |
+| `Report` | describes | `Snag` | 1 |
+| `Report` | was submitted by | `StaffMember` | 1 |
+| `Report` | records | `Location` | 1 |
+| `Location` | is within | `Site` | 1 |
+| `Report` | contains | `ReportPhoto` | 0..3 |
+| `Report` | has | `ReportNote` | 0..many |
+| `Report` | was rejected as a duplicate of | `Report` | 0..1 |
+| `ReportEditLock` | reserves | `Report` | 1 |
+| `ReportEditLock` | is held by | `MaintenanceEngineer` | 1 |
+| `StatusNotification` | concerns | `Report` | 1 |
+
+---
+
+## Business Rules & Invariants
+
+- **`Report`** — A submitted Report has a non-blank description, one to three ReportPhotos, or both. A Report never has more than three ReportPhotos.
+- **`Report`** — A failed photo attachment leaves the other Report details and all existing ReportPhotos intact.
+- **`Report`** — A Report starts in Submitted. Triaged, InProgress, Resolved and Rejected follow the allowed ReportStatus transitions.
+- **`Report`** — Closing a Report requires a MaintenanceEngineer to explain what was done when Resolved or why it was rejected when Rejected. The submitting StaffMember can see that explanation.
+- **`Report`** — A Report rejected as a duplicate references a different, earlier Report. Both Reports and their submitted evidence are retained. The reference is visible only to MaintenanceEngineer users.
+- **`Report`** — A refused ReportStatus transition leaves the saved Report and its associated information unchanged.
+- **`Report`** — The submitting StaffMember can see their own Report. A MaintenanceEngineer can see Reports across all Sites.
+- **`ReportEditLock`** — A Report has at most one active ReportEditLock. Only the active editing session can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report.
+- **`ReportEditLock`** — A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period.
+- **`StatusNotification`** — Each successful ReportStatus change after submission creates one StatusNotification for the StaffMember who submitted the Report.
+- **`ReportNumber`** — Different Reports have different ReportNumbers, and a Report keeps its original ReportNumber.
+- **`ReportStatus`** — Submitted can become Triaged or Rejected. Triaged can become InProgress, Resolved or Rejected. InProgress can become Resolved or Rejected. Resolved and Rejected are terminal.
+- **`Urgency`** — Before submission, the StaffMember explicitly chooses Low, Normal, High or Unsure. A draft Report starts with no Urgency selected.
+- **`Urgency`** — A Report must have Low, Normal or High Urgency before it can become Triaged.

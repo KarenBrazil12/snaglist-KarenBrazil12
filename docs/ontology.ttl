@@ -13,19 +13,165 @@
 :Report a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "Report" ;
-    rdfs:comment "A staff member's account of a snag, with a photo, location and urgency. The brief leaves the urgency scale open." .
+    rdfs:comment "A StaffMember's account of one Snag. It carries a Location, Urgency and ReportStatus and receives a ReportNumber when submission succeeds." ;
+    kit:hasProperty "description" ;
+    kit:hasProperty "submittedAt" ;
+    kit:hasProperty "closureReason" ;
+    kit:invariant "A submitted Report has a non-blank description, one to three ReportPhotos, or both. A Report never has more than three ReportPhotos." ;
+    kit:invariant "A failed photo attachment leaves the other Report details and all existing ReportPhotos intact." ;
+    kit:invariant "A Report starts in Submitted. Triaged, InProgress, Resolved and Rejected follow the allowed ReportStatus transitions." ;
+    kit:invariant "Closing a Report requires a MaintenanceEngineer to explain what was done when Resolved or why it was rejected when Rejected. The submitting StaffMember can see that explanation." ;
+    kit:invariant "A Report rejected as a duplicate references a different, earlier Report. Both Reports and their submitted evidence are retained. The reference is visible only to MaintenanceEngineer users." ;
+    kit:invariant "A refused ReportStatus transition leaves the saved Report and its associated information unchanged." ;
+    kit:invariant "The submitting StaffMember can see their own Report. A MaintenanceEngineer can see Reports across all Sites." .
 
 :Location a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "Location" ;
-    rdfs:comment "Where a snag was observed. The brief leaves the format for recording it open." .
+    rdfs:comment "Where a Snag was observed, recorded as a Site and either a listed room or a free-text description of the area." ;
+    kit:hasProperty "listedRoom" ;
+    kit:hasProperty "areaDescription" .
 
 :MaintenanceEngineer a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "MaintenanceEngineer" ;
-    rdfs:comment "A person who triages and resolves reports. The brief leaves assignment details open." .
+    rdfs:comment "A member of maintenance staff who reviews, triages, updates and closes Reports across all Sites." .
 
 :StaffMember a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "StaffMember" ;
-    rdfs:comment "A person working at the site who can report a snag from a phone. The brief leaves account details open." .
+    rdfs:comment "A person working at a Site who can submit a Report from a phone and follow their own Reports." .
+
+:Site a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "Site" ;
+    rdfs:comment "A work site where staff can report Snags. A Site may have a list of known rooms." .
+
+:ReportNote a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "ReportNote" ;
+    rdfs:comment "A note a MaintenanceEngineer adds to a Report for its submitting StaffMember to read." .
+
+:ReportEditLock a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "ReportEditLock" ;
+    rdfs:comment "Temporary exclusive permission for one MaintenanceEngineer editing session to change a Report." ;
+    kit:invariant "A Report has at most one active ReportEditLock. Only the active editing session can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report." ;
+    kit:invariant "A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period." .
+
+:StatusNotification a owl:Class ;
+    rdfs:subClassOf kit:Entity ;
+    rdfs:label "StatusNotification" ;
+    rdfs:comment "An in-app message for the submitting StaffMember identifying a Report and its new ReportStatus." ;
+    kit:invariant "Each successful ReportStatus change after submission creates one StatusNotification for the StaffMember who submitted the Report." .
+
+:ReportNumber a owl:Class ;
+    rdfs:subClassOf kit:ValueObject ;
+    rdfs:label "ReportNumber" ;
+    rdfs:comment "The stable issue number shown when a Report is successfully submitted." ;
+    kit:invariant "Different Reports have different ReportNumbers, and a Report keeps its original ReportNumber." .
+
+:ReportPhoto a owl:Class ;
+    rdfs:subClassOf kit:ValueObject ;
+    rdfs:label "ReportPhoto" ;
+    rdfs:comment "A photo successfully attached to a Report that can show the Snag, its Location or other distinguishing details. Only successfully attached photos count as ReportPhotos." .
+
+:ReportStatus a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "ReportStatus" ;
+    rdfs:comment "The progress of a Report from submission through triage to resolution or rejection." ;
+    kit:invariant "Submitted can become Triaged or Rejected. Triaged can become InProgress, Resolved or Rejected. InProgress can become Resolved or Rejected. Resolved and Rejected are terminal." .
+
+:ReportStatus_Submitted a :ReportStatus ;
+    rdfs:label "Submitted" .
+
+:ReportStatus_Triaged a :ReportStatus ;
+    rdfs:label "Triaged" .
+
+:ReportStatus_InProgress a :ReportStatus ;
+    rdfs:label "InProgress" .
+
+:ReportStatus_Resolved a :ReportStatus ;
+    rdfs:label "Resolved" .
+
+:ReportStatus_Rejected a :ReportStatus ;
+    rdfs:label "Rejected" .
+
+:Urgency a owl:Class ;
+    rdfs:subClassOf kit:Enum ;
+    rdfs:label "Urgency" ;
+    rdfs:comment "The priority indicated for a Report. Unsure records that the submitting StaffMember could not assess it." ;
+    kit:invariant "Before submission, the StaffMember explicitly chooses Low, Normal, High or Unsure. A draft Report starts with no Urgency selected." ;
+    kit:invariant "A Report must have Low, Normal or High Urgency before it can become Triaged." .
+
+:Urgency_Low a :Urgency ;
+    rdfs:label "Low" .
+
+:Urgency_Normal a :Urgency ;
+    rdfs:label "Normal" .
+
+:Urgency_High a :Urgency ;
+    rdfs:label "High" .
+
+:Urgency_Unsure a :Urgency ;
+    rdfs:label "Unsure" .
+
+:report_subject a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :Snag ;
+    rdfs:label "describes" ;
+    kit:cardinality "1" .
+
+:report_submitter a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :StaffMember ;
+    rdfs:label "was submitted by" ;
+    kit:cardinality "1" .
+
+:report_location a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :Location ;
+    rdfs:label "records" ;
+    kit:cardinality "1" .
+
+:location_site a owl:ObjectProperty ;
+    rdfs:domain :Location ;
+    rdfs:range :Site ;
+    rdfs:label "is within" ;
+    kit:cardinality "1" .
+
+:report_photos a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :ReportPhoto ;
+    rdfs:label "contains" ;
+    kit:cardinality "0..3" .
+
+:report_notes a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :ReportNote ;
+    rdfs:label "has" ;
+    kit:cardinality "0..many" .
+
+:report_duplicate_of a owl:ObjectProperty ;
+    rdfs:domain :Report ;
+    rdfs:range :Report ;
+    rdfs:label "was rejected as a duplicate of" ;
+    kit:cardinality "0..1" .
+
+:lock_report a owl:ObjectProperty ;
+    rdfs:domain :ReportEditLock ;
+    rdfs:range :Report ;
+    rdfs:label "reserves" ;
+    kit:cardinality "1" .
+
+:lock_engineer a owl:ObjectProperty ;
+    rdfs:domain :ReportEditLock ;
+    rdfs:range :MaintenanceEngineer ;
+    rdfs:label "is held by" ;
+    kit:cardinality "1" .
+
+:notification_report a owl:ObjectProperty ;
+    rdfs:domain :StatusNotification ;
+    rdfs:range :Report ;
+    rdfs:label "concerns" ;
+    kit:cardinality "1" .
