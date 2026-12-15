@@ -2,7 +2,7 @@
   "ontologyPath": "docs/ontology.md",
   "namespaceUri": "https://ontology.example/snaglist#",
   "sections": {
-    "required": ["Entities"],
+    "required": ["Entities", "Value Objects", "Enums", "Relationships", "Business Rules & Invariants"],
     "optional": []
   },
   "allowlist": [],
