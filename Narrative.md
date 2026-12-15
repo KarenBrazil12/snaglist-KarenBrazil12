@@ -11,6 +11,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [1](#entry-document-the-pencils-down-contribution-lifecycle) | 2026-12-14 | Document the Pencils Down contribution lifecycle | governance | Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the relevant agent skill for each phase, stop for review at each handoff, and use pull request feedback to steer regeneration of artefacts. |
 | [2](#entry-define-the-snaglist-product-vision) | 2026-12-14 | Define the SnagList product vision | product | Set the first SnagList release around quick reporting from a phone, one maintenance queue across all sites, and visible progress for the staff member who submitted the report. Staff can report a snag even if they are unsure of its urgency. |
 | [3](#entry-define-the-snaglist-behaviours) | 2026-12-15 | Define the SnagList behaviours | product | Require a deliberate urgency choice, allow submission with a location and a description or successfully attached photo, and give maintenance one active editing session per report. Expired sessions cannot save. |
+| [4](#entry-amend-snaglist-analyst-behaviours) | 2026-12-15 | Amend SnagList Analyst behaviours | product | Publish notes only after a successful save. Enforce one editing session per report, even when two sessions belong to the same engineer. Let staff take and attach a photo during reporting, and include that work in the timed phone run. |
 
 ---
 
@@ -71,3 +72,23 @@ Require a deliberate urgency choice, allow submission with a location and a desc
 ## Consequences
 
 Acceptance can verify the under-one-minute reporting and 30-second queue targets, the report access rules, recovery after failures, and the five-minute editing inactivity window. Both reports retain their evidence after a duplicate closure. Individual engineer assignment and email notifications are parked for a future slice.
+
+---
+
+<a id="entry-amend-snaglist-analyst-behaviours"></a>
+
+## Entry 4 — 2026-12-15 — Amend SnagList Analyst behaviours
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The Architect needed testable outcomes for five cases left ambiguous in the merged Analyst specification. The Product Owner resolved those cases before architecture work began. [Architect pushback on Feature #3](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/issues/5#issuecomment-7734053929)
+
+## Decision
+
+Publish notes only after a successful save. Enforce one editing session per report, even when two sessions belong to the same engineer. Let staff take and attach a photo during reporting, and include that work in the timed phone run. Use a standard reporter-facing explanation when maintenance rejects a duplicate and restrict the earlier report reference to maintenance. Check the original outcome before accepting an edited retry after interrupted confirmation.
+
+## Consequences
+
+The Architect can design and test these cases against explicit behaviours and the updated ontology. Recovering a successful original attempt returns its original receipt and keeps later edits in the recovered form for review and copying. Submission is disabled from that form, and staff can discard the edits or confirm leaving. When the original attempt failed, the edited draft can proceed through normal submission validation. The Architect owns camera integration and the repeatable acceptance setup for the under-60-second reporting target.
