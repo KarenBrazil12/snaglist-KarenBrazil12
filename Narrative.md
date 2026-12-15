@@ -10,6 +10,7 @@ This document records what was asked, what was decided, why, and what followed.
 |---|---|---|---|---|
 | [1](#entry-document-the-pencils-down-contribution-lifecycle) | 2026-12-14 | Document the Pencils Down contribution lifecycle | governance | Document the Pencils Down lifecycle in CONTRIBUTING.md. Contributors use the relevant agent skill for each phase, stop for review at each handoff, and use pull request feedback to steer regeneration of artefacts. |
 | [2](#entry-define-the-snaglist-product-vision) | 2026-12-14 | Define the SnagList product vision | product | Set the first SnagList release around quick reporting from a phone, one maintenance queue across all sites, and visible progress for the staff member who submitted the report. Staff can report a snag even if they are unsure of its urgency. |
+| [3](#entry-define-the-snaglist-behaviours) | 2026-12-15 | Define the SnagList behaviours | product | Require a deliberate urgency choice, allow submission with a location and a description or successfully attached photo, and give maintenance one active editing session per report. Expired sessions cannot save. |
 
 ---
 
@@ -50,3 +51,23 @@ Set the first SnagList release around quick reporting from a phone, one maintena
 ## Consequences
 
 A staff member can go from starting a report to seeing confirmation in under one minute. A successful submission carries an issue number and reaches the maintenance queue as submitted within 30 seconds. The scope excludes engineer assignment, offline use, facilities system integrations, analytics dashboards and languages other than English.
+
+---
+
+<a id="entry-define-the-snaglist-behaviours"></a>
+
+## Entry 3 — 2026-12-15 — Define the SnagList behaviours
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+The product vision calls for fast phone reporting, an all-sites maintenance queue and visible follow-up. The Analyst review clarified how the first slice should handle missing information, failed attachments and submissions, concurrent edits and separately submitted duplicate reports.
+
+## Decision
+
+Require a deliberate urgency choice, allow submission with a location and a description or successfully attached photo, and give maintenance one active editing session per report. Expired sessions cannot save. The desktop maintenance application and its functions require the maintenance role, and protected SnagList functions require a permitted role. Keep the existing status model. A later duplicate is rejected with a maintenance-only reference to the earlier report, and reporters receive status updates in SnagList.
+
+## Consequences
+
+Acceptance can verify the under-one-minute reporting and 30-second queue targets, the report access rules, recovery after failures, and the five-minute editing inactivity window. Both reports retain their evidence after a duplicate closure. Individual engineer assignment and email notifications are parked for a future slice.
