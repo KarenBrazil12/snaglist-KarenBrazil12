@@ -116,7 +116,3 @@ Staff need a fast reporting workflow from their phones, and maintenance engineer
 ## Consequences
 
 The Developer can plan a local walking skeleton before any AWS workload is needed. The deployed exercise verifies Terraform, delivery, access and acceptance at training scale. Live deployment adds resilient capacity, recovery and operational ownership. Phone sign-in continuity, submission recovery and queue timing have explicit acceptance observations.
-
----
-
-AI-Fingerprint: sha256:0d64ef94a4a2
