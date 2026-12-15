@@ -78,8 +78,11 @@ error.
 - **`Report`** — A Report rejected as a duplicate references a different, earlier Report. Both Reports and their submitted evidence are retained. The reference is visible only to MaintenanceEngineer users.
 - **`Report`** — A refused ReportStatus transition leaves the saved Report and its associated information unchanged.
 - **`Report`** — The submitting StaffMember can see their own Report. A MaintenanceEngineer can see Reports across all Sites.
+- **`MaintenanceEngineer`** — The desktop maintenance application and its protected functions require the MaintenanceEngineer role. A StaffMember role alone grants access only to staff functions.
+- **`StaffMember`** — Access to any protected SnagList function requires an authenticated identity with the StaffMember or MaintenanceEngineer role.
 - **`ReportEditLock`** — A Report has at most one active ReportEditLock. Only the active editing session can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report.
 - **`ReportEditLock`** — A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period.
+- **`ReportEditLock`** — An expired editing session cannot save, even if no subsequent session has opened or changed the Report. Saving again requires a fresh, active ReportEditLock.
 - **`StatusNotification`** — Each successful ReportStatus change after submission creates one StatusNotification for the StaffMember who submitted the Report.
 - **`ReportNumber`** — Different Reports have different ReportNumbers, and a Report keeps its original ReportNumber.
 - **`ReportStatus`** — Submitted can become Triaged or Rejected. Triaged can become InProgress, Resolved or Rejected. InProgress can become Resolved or Rejected. Resolved and Rejected are terminal.

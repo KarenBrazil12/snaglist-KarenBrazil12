@@ -35,12 +35,14 @@
 :MaintenanceEngineer a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "MaintenanceEngineer" ;
-    rdfs:comment "A member of maintenance staff who reviews, triages, updates and closes Reports across all Sites." .
+    rdfs:comment "A member of maintenance staff who reviews, triages, updates and closes Reports across all Sites." ;
+    kit:invariant "The desktop maintenance application and its protected functions require the MaintenanceEngineer role. A StaffMember role alone grants access only to staff functions." .
 
 :StaffMember a owl:Class ;
     rdfs:subClassOf kit:Entity ;
     rdfs:label "StaffMember" ;
-    rdfs:comment "A person working at a Site who can submit a Report from a phone and follow their own Reports." .
+    rdfs:comment "A person working at a Site who can submit a Report from a phone and follow their own Reports." ;
+    kit:invariant "Access to any protected SnagList function requires an authenticated identity with the StaffMember or MaintenanceEngineer role." .
 
 :Site a owl:Class ;
     rdfs:subClassOf kit:Entity ;
@@ -57,7 +59,8 @@
     rdfs:label "ReportEditLock" ;
     rdfs:comment "Temporary exclusive permission for one MaintenanceEngineer editing session to change a Report." ;
     kit:invariant "A Report has at most one active ReportEditLock. Only the active editing session can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report." ;
-    kit:invariant "A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period." .
+    kit:invariant "A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period." ;
+    kit:invariant "An expired editing session cannot save, even if no subsequent session has opened or changed the Report. Saving again requires a fresh, active ReportEditLock." .
 
 :StatusNotification a owl:Class ;
     rdfs:subClassOf kit:Entity ;
