@@ -74,13 +74,15 @@ error.
 - **`Report`** — A submitted Report has a non-blank description, one to three ReportPhotos, or both. A Report never has more than three ReportPhotos.
 - **`Report`** — A failed photo attachment leaves the other Report details and all existing ReportPhotos intact.
 - **`Report`** — A Report starts in Submitted. Triaged, InProgress, Resolved and Rejected follow the allowed ReportStatus transitions.
-- **`Report`** — Closing a Report requires a MaintenanceEngineer to explain what was done when Resolved or why it was rejected when Rejected. The submitting StaffMember can see that explanation.
-- **`Report`** — A Report rejected as a duplicate references a different, earlier Report. Both Reports and their submitted evidence are retained. The reference is visible only to MaintenanceEngineer users.
+- **`Report`** — A closed Report includes an explanation visible to the submitting StaffMember. The MaintenanceEngineer supplies the explanation for Resolved and for Rejected closures other than duplicates.
+- **`Report`** — A Report rejected as a duplicate references a different, earlier Report. The duplicate reason supplies the standard closure explanation without requiring free text. Both Reports and their submitted evidence are retained. The reference is visible only to MaintenanceEngineer users.
+- **`Report`** — An edited submission can proceed only after SnagList confirms that the interrupted original attempt did not create a Report. If the original attempt created a Report, recovery returns its original ReportNumber and preserves its submitted details.
 - **`Report`** — A refused ReportStatus transition leaves the saved Report and its associated information unchanged.
 - **`Report`** — The submitting StaffMember can see their own Report. A MaintenanceEngineer can see Reports across all Sites.
 - **`MaintenanceEngineer`** — The desktop maintenance application and its protected functions require the MaintenanceEngineer role. A StaffMember role alone grants access only to staff functions.
 - **`StaffMember`** — Access to any protected SnagList function requires an authenticated identity with the StaffMember or MaintenanceEngineer role.
-- **`ReportEditLock`** — A Report has at most one active ReportEditLock. Only the active editing session can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report.
+- **`ReportNote`** — A ReportNote becomes visible to the submitting StaffMember only after the MaintenanceEngineer successfully saves it. A cancellation or refused save leaves it unpublished.
+- **`ReportEditLock`** — A Report has at most one active ReportEditLock, even when competing editing sessions belong to the same MaintenanceEngineer. Only the session holding that lock can save maintenance changes or publish a ReportNote. Authorised readers can still view the last saved Report.
 - **`ReportEditLock`** — A ReportEditLock ends on successful save, explicit cancellation or five minutes of editing inactivity. Changing an edit field or choosing to continue before expiry restarts the inactivity period.
 - **`ReportEditLock`** — An expired editing session cannot save, even if no subsequent session has opened or changed the Report. Saving again requires a fresh, active ReportEditLock.
 - **`StatusNotification`** — Each successful ReportStatus change after submission creates one StatusNotification for the StaffMember who submitted the Report.
