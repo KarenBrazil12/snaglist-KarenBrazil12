@@ -12,6 +12,7 @@ This document records what was asked, what was decided, why, and what followed.
 | [2](#entry-define-the-snaglist-product-vision) | 2026-12-14 | Define the SnagList product vision | product | Set the first SnagList release around quick reporting from a phone, one maintenance queue across all sites, and visible progress for the staff member who submitted the report. Staff can report a snag even if they are unsure of its urgency. |
 | [3](#entry-define-the-snaglist-behaviours) | 2026-12-15 | Define the SnagList behaviours | product | Require a deliberate urgency choice, allow submission with a location and a description or successfully attached photo, and give maintenance one active editing session per report. Expired sessions cannot save. |
 | [4](#entry-amend-snaglist-analyst-behaviours) | 2026-12-15 | Amend SnagList Analyst behaviours | product | Publish notes only after a successful save. Enforce one editing session per report, even when two sessions belong to the same engineer. Let staff take and attach a photo during reporting, and include that work in the timed phone run. |
+| [5](#entry-define-the-snaglist-architecture) | 2026-12-15 | Define the SnagList architecture | product | - Use two browser apps over one .NET API and PostgreSQL. Capture photos in the browser and retain phone drafts through capture and attachment failures. |
 
 ---
 
@@ -92,3 +93,30 @@ Publish notes only after a successful save. Enforce one editing session per repo
 ## Consequences
 
 The Architect can design and test these cases against explicit behaviours and the updated ontology. Recovering a successful original attempt returns its original receipt and keeps later edits in the recovered form for review and copying. Submission is disabled from that form, and staff can discard the edits or confirm leaving. When the original attempt failed, the edited draft can proceed through normal submission validation. The Architect owns camera integration and the repeatable acceptance setup for the under-60-second reporting target.
+
+---
+
+<a id="entry-define-the-snaglist-architecture"></a>
+
+## Entry 5 — 2026-12-15 — Define the SnagList architecture
+
+*Kind: product. Status: accepted.*
+
+## Context
+
+Staff need a fast reporting workflow from their phones, and maintenance engineers need an all-sites queue and exclusive editing. The training exercise calls for two web apps, one API, private object storage for photos and a tested Terraform and GitHub Actions delivery path. The feature owner wants the first working slice to run locally with synthetic data and the existing Keycloak realm before cloud deployment.
+
+## Decision
+
+- Use two browser apps over one .NET API and PostgreSQL. Capture photos in the browser and retain phone drafts through capture and attachment failures. [ADR 0001](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0001-two-web-apps-one-api.md) · [ADR 0003](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0003-capture-photos-in-the-browser.md)
+- Enforce roles and report ownership at the API. Use a fixed local Keycloak issuer for laptop and phone tests. [ADR 0002](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0002-enforce-access-in-the-api.md) · [ADR 0006](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0006-stage-delivery-local-first.md)
+- Commit receipts and accepted report details together. Preserve later edits and local photo previews when recovering an accepted submission. Use one expiring maintenance edit lease per report and commit notes and notifications with successful saves. [ADR 0004](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0004-make-report-submission-recoverable.md) · [ADR 0005](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0005-save-maintenance-changes-atomically.md)
+- Start with Compose and CI, then use shared Terraform modules to deploy a short-lived synthetic environment in AWS London and later an isolated live environment sized for enterprise operation. [ADR 0006](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0006-stage-delivery-local-first.md) · [ADR 0007](https://github.com/KarenBrazil12/snaglist-KarenBrazil12/blob/feature/snaglist/architect/docs/adr/0007-host-the-aws-environments-with-terraform.md)
+
+## Consequences
+
+The Developer can plan a local walking skeleton before any AWS workload is needed. The deployed exercise verifies Terraform, delivery, access and acceptance at training scale. Live deployment adds resilient capacity, recovery and operational ownership. Phone sign-in continuity, submission recovery and queue timing have explicit acceptance observations.
+
+---
+
+AI-Fingerprint: sha256:0d64ef94a4a2
